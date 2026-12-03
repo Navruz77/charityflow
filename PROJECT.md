@@ -226,6 +226,15 @@ S10.x, S11.x (not part of this plan; do not build or mention them).
 
 ## Status (updated after each step; newest first)
 
+**Planner: "Try a budget split" (2026-12-03).** Idea and first version by Farihae2 (PR #10,
+merged). Cleanup: moved from `server/planner/src/components/` to
+`src/components/PlannedAllocationBudgeter.jsx`, shown on the planner after "My goals"; uses the
+app's money helpers (`dollarsTextToCents`, `centsToDisplay`, `cleanMoneyText`, planner cap) and
+`goalProgress().givenCents`; visible labels; existing styles plus a small `.segmented` toggle.
+Split rules are pure functions in `src/planner/allocation.js` (5 tests). Preview only: nothing
+saved, logged gifts unchanged. PRs #9, #11, #12 (files in unused folders, an old routes copy)
+closed unmerged. Tests 251/251, build passes, headless Chrome 11/11 at 360px with mocked data.
+
 **Light/dark switch in the header (2026-11-10).** User asked for a button to switch themes.
 `src/components/ThemeToggle.jsx` (44x44 icon button: moon in light mode, sun in dark; label
 "Switch to dark mode" / "Switch to light mode"), logic in `src/lib/theme.js`. Until someone taps

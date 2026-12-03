@@ -7,6 +7,7 @@ import { useSession } from '../hooks/useSession.jsx'
 import { goalProgress, periodLabel, todayIn } from '../planner/progress.js'
 import { FormMessage } from '../components/AuthFields.jsx'
 import { NeedsConnection } from '../components/Connection.jsx'
+import PlannedAllocationBudgeter from '../components/PlannedAllocationBudgeter.jsx'
 
 // A.25 to A.27: Sadaqah planner (S8.1 to S8.3). Goals and gifts live on
 // our server; progress and streaks are worked out here with the pure rules
@@ -73,6 +74,8 @@ function Planner() {
   const today = todayIn(data.timeZone)
   const goals = data.goals.map((g) => ({ ...g, createdOn: todayIn(data.timeZone, new Date(g.createdAt)) }))
   const goalName = new Map(goals.map((g) => [g.id, g.name]))
+  // This period's progress for every goal, shared by the goal cards and the budget split.
+  const progressByGoalId = Object.fromEntries(goals.map((g) => [g.id, goalProgress(g, data.gifts, today)]))
 
   // Local updates after each saved change, so progress recalculates at once.
   const setGoals = (fn) => setData((d) => ({ ...d, goals: fn(d.goals) }))
@@ -94,13 +97,15 @@ function Planner() {
           <GoalCard
             key={g.id}
             goal={g}
-            progress={goalProgress(g, data.gifts, today)}
+            progress={progressByGoalId[g.id]}
             onSaved={(saved) => setGoals((list) => list.map((x) => (x.id === saved.id ? saved : x)))}
             onRemoved={() => removeGoalLocally(g)}
           />
         ))}
         <GoalForm onSaved={(saved) => setGoals((list) => [...list, saved])} />
       </section>
+
+      <PlannedAllocationBudgeter goals={goals} progressByGoalId={progressByGoalId} />
 
       <GiftForm
         goals={goals}
