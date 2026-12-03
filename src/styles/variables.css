@@ -1,22 +1,31 @@
-/* Design tokens. One calm neutral palette, one accent. Swap values here
-   to retheme the whole app; nothing else should hardcode a color. */
+/* CharityFlow's semantic design tokens. */
 :root {
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --text: #2b2a28;
-  --text-muted: #65625c;
-  --border: #e4e1da;
-  --accent: #1f6f5c;
+  --brand-cream: #f8f3e9;
+  --brand-sage: #ddeddd;
+  --brand-emerald: #1f7058;
+  --brand-sand-gold: #ead8b5;
+
+  --bg: var(--brand-cream);
+  --surface: #fffdf8;
+  --surface-raised: #fffefa;
+  --text: #25372f;
+  --text-muted: #53645a;
+  --border: #ded4c2;
+  --accent: var(--brand-emerald);
+  --accent-hover: #185b48;
   --accent-text: #ffffff;
-  --accent-soft: #e4f0ec;
-  --danger: #b3261e;
-  --danger-soft: #fbeae8;
-  --focus-ring: #1f6f5c;
+  --accent-soft: var(--brand-sage);
+  --danger: #9c3028;
+  --danger-soft: #fae9e5;
+  --focus-ring: var(--brand-emerald);
+  --pattern-color: rgba(234, 216, 181, 0.22);
+  --shadow-header: 0 3px 16px rgba(39, 54, 45, 0.05);
+  --shadow-button: 0 5px 14px rgba(31, 112, 88, 0.18);
+  --shadow-button-hover: 0 7px 18px rgba(31, 112, 88, 0.24);
 
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -26,9 +35,10 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 2px 6px rgba(39, 54, 45, 0.04), 0 14px 36px rgba(39, 54, 45, 0.08);
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
 
   color-scheme: light dark;
 }
@@ -39,37 +49,47 @@
    public/theme-init.js before the page draws, and by ThemeToggle.jsx. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #15171a;
-    --surface: #1d2023;
-    --surface-raised: #23262a;
-    --text: #edece9;
-    --text-muted: #a3a09a;
-    --border: #33363a;
-    --accent: #4fb897;
-    --accent-text: #0d1512;
-    --accent-soft: #1d2f29;
-    --danger: #ff8a80;
-    --danger-soft: #35201f;
-    --focus-ring: #4fb897;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+    --bg: #17231e;
+    --surface: #202f28;
+    --surface-raised: #293a32;
+    --text: #f5f2e9;
+    --text-muted: #c1cbbf;
+    --border: #415349;
+    --accent: #4aa381;
+    --accent-hover: #5eb891;
+    --accent-text: #10251c;
+    --accent-soft: #29483a;
+    --danger: #ff9a8f;
+    --danger-soft: #3a2522;
+    --focus-ring: #8bd1b2;
+    --pattern-color: rgba(234, 216, 181, 0.08);
+    --shadow-header: 0 3px 16px rgba(0, 0, 0, 0.18);
+    --shadow-button: 0 5px 14px rgba(0, 0, 0, 0.2);
+    --shadow-button-hover: 0 7px 18px rgba(0, 0, 0, 0.28);
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.2), 0 14px 36px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #15171a;
-  --surface: #1d2023;
-  --surface-raised: #23262a;
-  --text: #edece9;
-  --text-muted: #a3a09a;
-  --border: #33363a;
-  --accent: #4fb897;
-  --accent-text: #0d1512;
-  --accent-soft: #1d2f29;
-  --danger: #ff8a80;
-  --danger-soft: #35201f;
-  --focus-ring: #4fb897;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --bg: #17231e;
+  --surface: #202f28;
+  --surface-raised: #293a32;
+  --text: #f5f2e9;
+  --text-muted: #c1cbbf;
+  --border: #415349;
+  --accent: #4aa381;
+  --accent-hover: #5eb891;
+  --accent-text: #10251c;
+  --accent-soft: #29483a;
+  --danger: #ff9a8f;
+  --danger-soft: #3a2522;
+  --focus-ring: #8bd1b2;
+  --pattern-color: rgba(234, 216, 181, 0.08);
+  --shadow-header: 0 3px 16px rgba(0, 0, 0, 0.18);
+  --shadow-button: 0 5px 14px rgba(0, 0, 0, 0.2);
+  --shadow-button-hover: 0 7px 18px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.2), 0 14px 36px rgba(0, 0, 0, 0.25);
   color-scheme: dark;
 }
 

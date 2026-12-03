@@ -1,0 +1,227 @@
+body {
+  background-image: radial-gradient(circle, var(--pattern-color) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.app-header {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-3) max(var(--space-4), calc((100% - 1120px) / 2));
+  background: var(--surface);
+  box-shadow: var(--shadow-header);
+}
+
+.app-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+}
+
+.app-header .brand::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: var(--brand-sand-gold);
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+
+.app-header nav a {
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-3);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.app-header nav a:hover,
+.app-header nav a[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.theme-toggle {
+  border-radius: 999px;
+}
+
+.app-shell {
+  max-width: 800px;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-7);
+}
+
+.card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-card);
+  padding: clamp(var(--space-5), 5vw, var(--space-6));
+}
+
+.field input,
+.field select,
+.field textarea {
+  border-radius: var(--radius-md);
+  min-height: 48px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.field input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+.btn {
+  border-radius: 999px;
+  padding-inline: var(--space-5);
+  transition: transform 120ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-primary {
+  box-shadow: var(--shadow-button);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-button-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.progress {
+  gap: var(--space-3);
+}
+
+.progress-track {
+  height: 9px;
+  background: var(--accent-soft);
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent), var(--brand-emerald));
+}
+
+.progress-label {
+  font-weight: 600;
+}
+
+.repeatable-item {
+  border-color: var(--border);
+  background: var(--surface-raised);
+}
+
+.notice {
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+}
+
+.notice-error {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.app-footer {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.calculator-step {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 4px solid var(--accent);
+}
+
+.calculator-step::before {
+  position: absolute;
+  z-index: -1;
+  top: -50px;
+  right: -50px;
+  width: 210px;
+  height: 210px;
+  border: 1px solid var(--brand-sand-gold);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 22.5deg,
+    transparent 0deg 21deg,
+    var(--pattern-color) 22deg 23deg,
+    transparent 24deg 45deg
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.calculator-step h2 {
+  color: var(--accent);
+  font-size: clamp(1.7rem, 5vw, 2.1rem);
+}
+
+.calculator-step legend {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.calculator-step fieldset + fieldset {
+  margin-top: var(--space-5);
+}
+
+.calculator-step .checkbox-field label {
+  cursor: pointer;
+}
+
+@media (max-width: 719px) {
+  .app-shell {
+    padding-top: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .app-header nav {
+    gap: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

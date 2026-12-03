@@ -13,7 +13,7 @@ export default function StepShell({ step, total, title, onBack, onNext, nextLabe
   }, [])
 
   return (
-    <div className="card">
+    <div className="card calculator-step" data-step={step}>
       <ProgressIndicator step={step} total={total} label={title} />
       <h2 tabIndex={-1} ref={headingRef} style={{ marginTop: 'var(--space-4)' }}>
         {title}
