@@ -43,10 +43,29 @@ export function loadDraft(isValidForm, maxStep) {
       pricesUsed,
       showResult: d.showResult === true && pricesUsed !== null,
       reviewReached: d.reviewReached === true,
+      atReview: d.atReview === true,
+      replaces: validReplaces(d.replaces),
     }
   } catch {
     return null
   }
+}
+
+// Which saved calculation is being edited ("Start from this calculation"),
+// so the result screen can offer to replace it. Null when starting fresh.
+function validReplaces(r) {
+  if (!r || typeof r !== 'object') return null
+  if (r.where !== 'device' && r.where !== 'account') return null
+  if (typeof r.id !== 'string' || r.id.length === 0 || r.id.length > 64) return null
+  if (typeof r.savedAt !== 'string' || Number.isNaN(Date.parse(r.savedAt))) return null
+  return { where: r.where, id: r.id, savedAt: r.savedAt }
+}
+
+// Opens a saved calculation in the calculator, on the review screen, as a
+// new draft (it replaces any half-filled one). `form` comes from
+// formFromSavedInputs(). The saved calculation itself is not changed.
+export function startDraftFrom(form, replaces) {
+  saveDraft({ form, stepIndex: 0, pricesUsed: null, showResult: false, reviewReached: true, atReview: true, replaces })
 }
 
 export function saveDraft(draft) {

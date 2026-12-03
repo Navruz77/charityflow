@@ -3,7 +3,7 @@ import { api, browserTimeZone } from '../lib/api.js'
 import { toGregorianDisplay, toHijriDisplay } from '../lib/hijri.js'
 import { useSession } from '../hooks/useSession.jsx'
 import { useOnline } from '../hooks/useOnline.js'
-import { addGuestSave, buildSavedCalculation, MAX_GUEST_SAVES, saveToAccount } from '../lib/savedCalculations.js'
+import { addGuestSave, buildSavedCalculation, MAX_GUEST_SAVES, removeGuestSaves, saveToAccount } from '../lib/savedCalculations.js'
 import { FormMessage, WakeNote } from './AuthFields.jsx'
 
 const NEEDS_CONNECTION =
@@ -12,7 +12,10 @@ const NEEDS_CONNECTION =
 // The save buttons under a result.
 // Guests: "Save on this device" (S4.1). Signed in: "Save to my account" (S4.2).
 // Saving never clears the result, so nothing is lost if it fails.
-export default function SaveCalculation({ inputs, result, pricesUsed }) {
+// `replaces` is set when this result started from a saved calculation
+// ("Start from this calculation"): after saving, the person is asked
+// whether to delete that earlier one. Nothing is deleted unless they say yes.
+export default function SaveCalculation({ inputs, result, pricesUsed, replaces, onReplaceAnswered }) {
   const session = useSession()
   const online = useOnline()
   const [busy, setBusy] = useState(false)
@@ -20,6 +23,12 @@ export default function SaveCalculation({ inputs, result, pricesUsed }) {
   const [error, setError] = useState(null)
   const [offerDate, setOfferDate] = useState(null)
   const [dateNote, setDateNote] = useState(null)
+  const [replaceNote, setReplaceNote] = useState(null)
+
+  const answerReplace = (outcome) => {
+    if (outcome === 'replaced') setReplaceNote('Your earlier calculation was deleted. The new one is saved.')
+    onReplaceAnswered?.()
+  }
 
   async function confirmYearlyDate() {
     const res = await api('PUT', '/api/profile', { zakatDate: offerDate, timeZone: browserTimeZone() })
@@ -86,6 +95,8 @@ export default function SaveCalculation({ inputs, result, pricesUsed }) {
           </div>
         )}
         <FormMessage>{dateNote}</FormMessage>
+        {replaces && <ReplaceOffer replaces={replaces} onAnswered={answerReplace} />}
+        <FormMessage>{replaceNote}</FormMessage>
         <a className="btn btn-secondary" href="#/saved">
           See saved calculations
         </a>
@@ -127,6 +138,50 @@ export default function SaveCalculation({ inputs, result, pricesUsed }) {
           across devices.
         </p>
       )}
+    </div>
+  )
+}
+
+// After saving an edited copy: delete the calculation it started from?
+// Device saves are removed from this browser; account saves need a
+// connection and the same sign-in that owns them.
+function ReplaceOffer({ replaces, onAnswered }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const savedOn = new Date(replaces.savedAt).toLocaleString()
+  const where = replaces.where === 'account' ? 'in your account' : 'on this device'
+
+  async function replace() {
+    setError(null)
+    if (replaces.where === 'device') {
+      removeGuestSaves([replaces.id])
+      return onAnswered?.('replaced')
+    }
+    setBusy(true)
+    const res = await api('DELETE', `/api/calculations/${encodeURIComponent(replaces.id)}`)
+    setBusy(false)
+    // 404: it was already deleted, which is what the person asked for.
+    if (res.ok || res.status === 404) return onAnswered?.('replaced')
+    if (res.status === 0) return setError('Removing the earlier calculation needs a connection. Your new one is saved.')
+    if (res.status === 401) return setError('Sign in to remove the earlier calculation from your account. Your new one is saved.')
+    setError(res.data?.message || 'Could not remove the earlier calculation. Your new one is saved.')
+  }
+
+  return (
+    <div className="form-stack">
+      <p>
+        Replace your earlier calculation saved {where} on {savedOn}? Only that one is deleted; the new one stays.
+      </p>
+      <FormMessage kind="error">{error}</FormMessage>
+      <div className="btn-row">
+        <button type="button" className="btn btn-primary" onClick={replace} disabled={busy}>
+          {busy ? 'Replacing…' : 'Yes, replace it'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={() => onAnswered?.('kept')} disabled={busy}>
+          No, keep both
+        </button>
+      </div>
+      <WakeNote busy={busy} />
     </div>
   )
 }

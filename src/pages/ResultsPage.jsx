@@ -4,7 +4,7 @@ import SaveCalculation from '../components/SaveCalculation.jsx'
 import { LinesCard, NumbersCard } from '../components/ResultBreakdown.jsx'
 import { priceAge, statusCopy } from '../lib/resultText.js'
 
-export default function ResultsPage({ result, inputs, pricesUsed, onStartOver, onEdit }) {
+export default function ResultsPage({ result, inputs, pricesUsed, onStartOver, onEdit, replaces, onReplaceAnswered }) {
   const status = statusCopy(result.status)
   const age = priceAge(pricesUsed?.fetchedAt)
 
@@ -27,7 +27,13 @@ export default function ResultsPage({ result, inputs, pricesUsed, onStartOver, o
         </a>
       </p>
 
-      <SaveCalculation inputs={inputs} result={result} pricesUsed={pricesUsed} />
+      <SaveCalculation
+        inputs={inputs}
+        result={result}
+        pricesUsed={pricesUsed}
+        replaces={replaces}
+        onReplaceAnswered={onReplaceAnswered}
+      />
 
       <Definitions />
 
