@@ -30,7 +30,7 @@ export default function StepSummary({ step, total, form, goToStep, onCalculate, 
   }
 
   return (
-    <div className="card">
+    <div className="card calculator-step" data-step={step}>
       <ProgressIndicator step={step} total={total} label="Review" />
       <h2 style={{ marginTop: 'var(--space-4)' }}>Review your answers</h2>
       <p className="muted">Check everything below, then calculate your Zakat.</p>
