@@ -1,4 +1,5 @@
 import ProgressIndicator from '../ProgressIndicator.jsx'
+import StepIllustration from '../StepIllustration.jsx'
 import { describeField, getErrorMessage } from '../../content/errorText.js'
 import { centsToDisplay, dollarsTextToCents } from '../../lib/money.js'
 
@@ -30,61 +31,71 @@ export default function StepSummary({ step, total, form, goToStep, onCalculate, 
   }
 
   return (
-    <div className="card calculator-step" data-step={step}>
+    <div className="card calculator-step calculator-summary" data-step={step}>
       <ProgressIndicator step={step} total={total} label="Review" />
-      <h2 style={{ marginTop: 'var(--space-4)' }}>Review your answers</h2>
-      <p className="muted">Check everything below, then calculate your Zakat.</p>
+      <div className="calculator-layout">
+        <aside className="calculator-art" aria-label="Charity and giving illustration">
+          <StepIllustration step={12} />
+          <p className="illustration-caption">A clear view of your answers before you calculate.</p>
+        </aside>
+        <section className="calculator-content" aria-labelledby="review-heading">
+          <h2 id="review-heading">Review your answers</h2>
+          <p className="step-intro">Check each category, then calculate your Zakat.</p>
 
-      <Row label="Cash" value={dollar(form.cashCents)} onEdit={() => goToStep(0)} />
-      <Row label="Savings" value={dollar(form.savingsCents)} onEdit={() => goToStep(0)} />
-      <Row label="Gold value" value={dollar(form.gold.valueCents)} onEdit={() => goToStep(1)} />
-      <Row label="Silver value" value={dollar(form.silver.valueCents)} onEdit={() => goToStep(1)} />
-      <Row label={`Stocks and funds (${form.securities.length})`} value="" onEdit={() => goToStep(2)} />
-      <Row label={`Crypto (${form.crypto.length})`} value="" onEdit={() => goToStep(3)} />
-      <Row label={`Real estate for sale (${form.realEstateForSale.length})`} value="" onEdit={() => goToStep(4)} />
-      <Row label={`Rentals (${form.rentals.length})`} value="" onEdit={() => goToStep(5)} />
-      <Row label={`Businesses (${form.businesses.length})`} value="" onEdit={() => goToStep(6)} />
-      <Row label={`Retirement accounts (${form.retirement.length})`} value="" onEdit={() => goToStep(7)} />
-      <Row label="Debts (total)" value={sumOf(Object.values(form.debts))} onEdit={() => goToStep(8)} />
-      <Row
-        label={`Unpaid Zakat from previous years (${form.unpaidZakat.length})`}
-        value={sumOf(form.unpaidZakat.map((y) => y.amountCents))}
-        onEdit={() => goToStep(9)}
-      />
-      <Row label="Nisab" value={form.nisab} onEdit={() => goToStep(10)} />
+          <div className="summary-rows">
+            <Row label="Cash" value={dollar(form.cashCents)} onEdit={() => goToStep(0)} />
+            <Row label="Savings" value={dollar(form.savingsCents)} onEdit={() => goToStep(0)} />
+            <Row label="Gold value" value={dollar(form.gold.valueCents)} onEdit={() => goToStep(1)} />
+            <Row label="Silver value" value={dollar(form.silver.valueCents)} onEdit={() => goToStep(1)} />
+            <Row label={`Stocks and funds (${form.securities.length})`} value="" onEdit={() => goToStep(2)} />
+            <Row label={`Crypto (${form.crypto.length})`} value="" onEdit={() => goToStep(3)} />
+            <Row label={`Real estate for sale (${form.realEstateForSale.length})`} value="" onEdit={() => goToStep(4)} />
+            <Row label={`Rentals (${form.rentals.length})`} value="" onEdit={() => goToStep(5)} />
+            <Row label={`Businesses (${form.businesses.length})`} value="" onEdit={() => goToStep(6)} />
+            <Row label={`Retirement accounts (${form.retirement.length})`} value="" onEdit={() => goToStep(7)} />
+            <Row label="Debts (total)" value={sumOf(Object.values(form.debts))} onEdit={() => goToStep(8)} />
+            <Row
+              label={`Unpaid Zakat from previous years (${form.unpaidZakat.length})`}
+              value={sumOf(form.unpaidZakat.map((y) => y.amountCents))}
+              onEdit={() => goToStep(9)}
+            />
+            <Row label="Nisab" value={form.nisab} onEdit={() => goToStep(10)} />
+          </div>
 
-      {errors.length > 0 && (
-        <div className="notice notice-error" role="alert">
-          <p>
-            <strong>
-              {errors.length === 1 ? 'One entry needs' : `${errors.length} entries need`} fixing before calculating:
-            </strong>
-          </p>
-          <ul className="error-list">
-            {errors.map((e) => {
-              const { step: at, label } = describeField(e.field)
-              return (
-                <li key={e.field}>
-                  {label}: {getErrorMessage(e.field, e.code)}{' '}
-                  {at !== null && (
-                    <button type="button" className="btn btn-secondary btn-small" onClick={() => goToStep(at)}>
-                      Fix
-                    </button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
+          {errors.length > 0 && (
+            <div className="notice notice-error" role="alert">
+              <p>
+                <strong>
+                  {errors.length === 1 ? 'One entry needs' : `${errors.length} entries need`} fixing before calculating:
+                </strong>
+              </p>
+              <ul className="error-list">
+                {errors.map((e) => {
+                  const { step: at, label } = describeField(e.field)
+                  return (
+                    <li key={e.field}>
+                      {label}: {getErrorMessage(e.field, e.code)}{' '}
+                      {at !== null && (
+                        <button type="button" className="btn btn-secondary btn-small" onClick={() => goToStep(at)}>
+                          Fix
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
 
-      <div className="btn-row" style={{ marginTop: 'var(--space-5)' }}>
-        <button type="button" className="btn btn-secondary" onClick={() => goToStep(10)}>
-          Back
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onCalculate} disabled={!onCalculate}>
-          Calculate my Zakat
-        </button>
+          <div className="btn-row step-actions">
+            <button type="button" className="btn btn-secondary" onClick={() => goToStep(10)}>
+              Back
+            </button>
+            <button type="button" className="btn btn-primary" onClick={onCalculate} disabled={!onCalculate}>
+              Calculate my Zakat
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   )
