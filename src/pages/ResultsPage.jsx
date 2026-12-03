@@ -1,5 +1,6 @@
 import { centsToDisplay } from '../lib/money.js'
 import Definitions from '../components/Definitions.jsx'
+import StepIllustration from '../components/StepIllustration.jsx'
 import SaveCalculation from '../components/SaveCalculation.jsx'
 import { LinesCard, NumbersCard } from '../components/ResultBreakdown.jsx'
 import { priceAge, statusCopy } from '../lib/resultText.js'
@@ -10,10 +11,14 @@ export default function ResultsPage({ result, inputs, pricesUsed, onStartOver, o
 
   return (
     <>
-      <div className={`result-status ${status.className}`}>
-        <h2>{status.title}</h2>
-        <div className="result-amount">{centsToDisplay(result.zakatDueCents)}</div>
-      </div>
+      <section className={`result-status results-hero ${status.className}`} aria-labelledby="result-title">
+        <div className="results-hero-copy">
+          <p className="results-eyebrow">YOUR ZAKAT OVERVIEW</p>
+          <h1 id="result-title">{status.title}</h1>
+          <div className="result-amount">{centsToDisplay(result.zakatDueCents)}</div>
+        </div>
+        <StepIllustration step={12} />
+      </section>
 
       <NumbersCard result={result} />
       <LinesCard result={result} />

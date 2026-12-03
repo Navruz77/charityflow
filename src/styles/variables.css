@@ -4,6 +4,16 @@
   --brand-sage: #ddeddd;
   --brand-emerald: #1f7058;
   --brand-sand-gold: #ead8b5;
+  --metal-gold: #d7ae69;
+  --metal-gold-shadow: #c69a55;
+  --metal-silver: #e2ded3;
+  --metal-silver-shadow: #c8c1b1;
+  --heritage-sage: #e5eee2;
+  --heritage-surface: var(--surface);
+  --heritage-ink: var(--brand-emerald);
+  --illustration-sage: var(--brand-sage);
+  --illustration-surface: var(--surface);
+  --illustration-ink: var(--brand-emerald);
 
   --bg: var(--brand-cream);
   --surface: #fffdf8;
@@ -63,6 +73,12 @@
     --danger-soft: #3a2522;
     --focus-ring: #8bd1b2;
     --pattern-color: rgba(234, 216, 181, 0.08);
+    --heritage-sage: #263c32;
+    --heritage-surface: #202f28;
+    --heritage-ink: #77b894;
+    --illustration-sage: #30493b;
+    --illustration-surface: #26392f;
+    --illustration-ink: #a0c9aa;
     --shadow-header: 0 3px 16px rgba(0, 0, 0, 0.18);
     --shadow-button: 0 5px 14px rgba(0, 0, 0, 0.2);
     --shadow-button-hover: 0 7px 18px rgba(0, 0, 0, 0.28);
@@ -86,6 +102,12 @@
   --danger-soft: #3a2522;
   --focus-ring: #8bd1b2;
   --pattern-color: rgba(234, 216, 181, 0.08);
+  --heritage-sage: #263c32;
+  --heritage-surface: #202f28;
+  --heritage-ink: #77b894;
+  --illustration-sage: #30493b;
+  --illustration-surface: #26392f;
+  --illustration-ink: #a0c9aa;
   --shadow-header: 0 3px 16px rgba(0, 0, 0, 0.18);
   --shadow-button: 0 5px 14px rgba(0, 0, 0, 0.2);
   --shadow-button-hover: 0 7px 18px rgba(0, 0, 0, 0.28);
