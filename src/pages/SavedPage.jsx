@@ -10,6 +10,8 @@ import { priceAge, statusCopy } from '../lib/resultText.js'
 import { NeedsConnection } from '../components/Connection.jsx'
 import { FormMessage } from '../components/AuthFields.jsx'
 import TransferPrompt from '../components/TransferPrompt.jsx'
+import { startDraftFrom } from '../lib/formDraft.js'
+import { formFromSavedInputs } from '../lib/savedToForm.js'
 
 // A.11 Saved calculations. "Saved on this device" (S4.1) is read straight
 // from localStorage and works offline. "Saved in my account" (S4.2) comes
@@ -45,7 +47,7 @@ export default function SavedPage() {
         {deviceSaves.length === 0 ? (
           <p className="card">Nothing saved on this device.</p>
         ) : (
-          deviceSaves.map((c) => <SavedItem key={c.id} calc={c} onDelete={() => deleteHere(c.id)} />)
+          deviceSaves.map((c) => <SavedItem key={c.id} calc={c} where="device" onDelete={() => deleteHere(c.id)} />)
         )}
       </section>
 
@@ -93,7 +95,7 @@ function AccountSaves() {
   else if (state.offline || (!online && !state.list)) body = <NeedsConnection what="Your account's saved list" onRetry={retry} />
   else if (state.error) body = <FormMessage kind="error">{state.error}</FormMessage>
   else if (state.list.length === 0) body = <p className="card">Nothing saved in your account yet.</p>
-  else body = state.list.map((c) => <SavedItem key={c.id} calc={c} onDelete={() => deleteOne(c.id)} />)
+  else body = state.list.map((c) => <SavedItem key={c.id} calc={c} where="account" onDelete={() => deleteOne(c.id)} />)
 
   return (
     <section aria-labelledby="account-title">
@@ -104,8 +106,9 @@ function AccountSaves() {
 }
 
 // One saved calculation: the headline, then the full breakdown on request.
-// `onDelete` may return an error message (or a promise of one).
-function SavedItem({ calc, onDelete }) {
+// `onDelete` may return an error message (or a promise of one). `where` is
+// "device" or "account", for the replace offer after editing a copy.
+function SavedItem({ calc, where, onDelete }) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -115,6 +118,13 @@ function SavedItem({ calc, onDelete }) {
   const hijri = calc.zakatDate?.hijri ?? (gregorian ? toHijriDisplay(gregorian) : null)
   const age = priceAge(pricesUsed.fetchedAt)
   const titleId = `saved-${calc.id}`
+
+  // Opens a copy in the calculator, on the review screen. The saved one is
+  // not changed; the person may replace it after saving the new result.
+  function startFromThis() {
+    startDraftFrom(formFromSavedInputs(calc.inputs), { where, id: calc.id, savedAt: calc.savedAt })
+    window.location.hash = '/calculator'
+  }
 
   async function reallyDelete() {
     setBusy(true)
@@ -146,7 +156,7 @@ function SavedItem({ calc, onDelete }) {
         <span>Prices used</span>
         <span>
           {new Date(pricesUsed.fetchedAt).toLocaleString()}
-          {age ? ` (${age} now)` : ''}
+          {age ? ` (${age === 'just now' ? age : `${age} now`})` : ''}
         </span>
       </div>
 
@@ -167,9 +177,14 @@ function SavedItem({ calc, onDelete }) {
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-secondary" onClick={() => setConfirming(true)}>
-          Delete
-        </button>
+        <div className="btn-row">
+          <button type="button" className="btn btn-primary" onClick={startFromThis}>
+            Start from this calculation
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirming(true)}>
+            Delete
+          </button>
+        </div>
       )}
     </article>
   )

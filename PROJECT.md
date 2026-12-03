@@ -222,9 +222,53 @@ Key goes in the `api-key` header, from a Render env var. No financial figures in
 ## Story list (37 built in the MVP)
 S1.1 to S1.12, S2.1 to S2.3, S3.1 to S3.6, S4.1, S4.2, S5.1 to S5.3, S6.1, S6.3 to S6.5,
 S8.1 to S8.3, S12.1 to S12.4. Not built (Final Release): S4.3, S6.2, S6.6, S8.4, S7.x, S9.x,
-S10.x, S11.x (not part of this plan; do not build or mention them).
+S10.x, S11.x. The MVP is done; S9.x (F9) and S10.x/S11.x (F10, F11) are now the planned next
+work (see "Next work" below). The others stay unbuilt until the user asks.
+
+## Next work (planned 2026-12-03, newest decisions first)
+Stories and acceptance criteria are in the Requirements Document v0.3 (user's copy:
+`~/Downloads/CharityFlow Requirements Document 3.md`), sections F9 to F11.
+
+**1. "Start from this calculation" (saved calculations): BUILT 2026-12-03, see Status.** A button on each saved item (device
+and account) that opens the calculator with that calculation's answers filled in, on the Review
+screen. The user edits with Edit / "Back to review", recalculates with today's prices, and saves
+as a NEW calculation. A saved calculation is never edited in place (it is a record of what was
+owed on that date at that day's prices). Needs: saved inputs (cents) -> form text ("3000.00"),
+tested round-trip with the 20 cases. Decided: no special handling for older saves with gems or
+the installments box (user: nobody has those). Decided: after saving the edited copy, offer
+"Replace your earlier calculation?" (Yes deletes only the original; No keeps both).
+
+**2. F9 Exports (S9.1, S9.2), registered users only.** Export a saved calculation (date, inputs,
+nisab choice, prices per gram, price retrieval time, result, S2.2 disclaimer) and the giving log
+for a chosen date range (date, amount, recipient, note, and a total equal to the sum), each as
+PDF or CSV. CSV: generate in the browser from integer cents, no dependency. PDF: decide between
+a print stylesheet (no dependency) and a PDF library (CLAUDE.md: say why before adding one).
+Never put figures in a URL or send them anywhere new.
+
+**3. F10 Organizations + F11 Giving to Organizations (S10.1-S10.6, S11.1-S11.2), ship together.**
+Organization accounts (apply with legal name, registration number, website, contact person,
+description, donation link, email, password; status Pending/Verified/Rejected/Revoked); org
+dashboard (edit profile: name or link change returns to Pending; status and rejection reason;
+link-open count, a single total). Admin review: 2 of 4 admins approve, reject (second gives the
+reason) or revoke; one vote per admin, recorded with admin and date. After every calculation,
+guests and users see every Verified organization (preferred first, then A-Z) with its external
+link; opening it counts one open; no payments. Users can mark preferred organizations; revoked
+ones drop out. Needs new tables with RLS, a third role (organization) in auth, new routes, and
+offline "needs a connection" handling. Biggest of the three (size 6 + 2).
 
 ## Status (updated after each step; newest first)
+
+**"Start from this calculation" (2026-12-03).** Each saved calculation (device and account) has a
+"Start from this calculation" button. It turns the saved engine inputs back into form text
+(`src/lib/savedToForm.js`, the reverse of `buildEngineInputs`; round-trip tested so the inputs and
+the Zakat answer come back identical) and opens the calculator on the Review screen through the
+session draft (`startDraftFrom` in `src/lib/formDraft.js`, new draft fields `atReview` and a
+validated `replaces {where, id, savedAt}`). A notice says it is a copy that will use today's
+prices. After saving the new result, "Replace your earlier calculation?" deletes only the
+original (device: removed from localStorage; account: existing DELETE route, 404 counts as done,
+offline/401 explained) or keeps both. Start over clears it. Also fixed "(just now now)" on the
+Saved page. Tests 265/265, build passes, headless Chrome 17/17 (device replace and keep both,
+account replace deletes exactly the original id, 360px).
 
 **Planner: "Try a budget split" (2026-12-03).** Idea and first version by Farihae2 (PR #10,
 merged). Cleanup: moved from `server/planner/src/components/` to

@@ -46,12 +46,16 @@ export default function CalculatorPage() {
   const draft = useRestoredDraft()
   const { form, setForm, resetForm, calculate } = useZakatForm(draft?.form)
   const { prices, error: priceError, loading: pricesLoading, stale } = usePrices()
-  const [stepIndex, setStepIndex] = useState(draft?.stepIndex ?? 0)
+  // "Start from this calculation" opens straight on the review screen.
+  const [stepIndex, setStepIndex] = useState(draft?.atReview ? STEPS.length : (draft?.stepIndex ?? 0))
   const [errors, setErrors] = useState([])
   // True once the review screen has been shown; unlocks "Back to review".
   const [reviewReached, setReviewReached] = useState(
     () => draft?.reviewReached === true || draft?.showResult === true || draft?.stepIndex === STEPS.length,
   )
+  // The saved calculation being edited, if any ({ where, id, savedAt }), so
+  // the result screen can offer to replace it. Cleared once that is answered.
+  const [replaces, setReplaces] = useState(draft?.replaces ?? null)
   // A result that was on screen before a reload is worked out again from
   // the same entries and the same prices, so it comes back unchanged.
   const [shown, setShown] = useState(() => (draft?.showResult ? rerun(calculate, draft.pricesUsed) : null))
@@ -75,8 +79,8 @@ export default function CalculatorPage() {
 
   // Keep the draft up to date after every change.
   useEffect(() => {
-    saveDraft({ form, stepIndex, pricesUsed: shown?.pricesUsed ?? null, showResult: shown !== null, reviewReached })
-  }, [form, stepIndex, shown, reviewReached])
+    saveDraft({ form, stepIndex, pricesUsed: shown?.pricesUsed ?? null, showResult: shown !== null, reviewReached, replaces })
+  }, [form, stepIndex, shown, reviewReached, replaces])
 
   // Every step change goes through here, so reaching the review (index
   // STEPS.length) is remembered however it happened.
@@ -108,6 +112,7 @@ export default function CalculatorPage() {
     setShown(null)
     setErrors([])
     setReviewReached(false)
+    setReplaces(null)
     setStepIndex(0)
   }
 
@@ -128,6 +133,8 @@ export default function CalculatorPage() {
           pricesUsed={pricesUsed}
           onStartOver={handleStartOver}
           onEdit={handleEdit}
+          replaces={replaces}
+          onReplaceAnswered={() => setReplaces(null)}
         />
       </Suspense>
     )
@@ -136,6 +143,7 @@ export default function CalculatorPage() {
   if (stepIndex === STEPS.length) {
     return (
       <>
+        <EditingNotice replaces={replaces} />
         {pricesLoading && <p className="muted">Loading today's gold and silver prices…</p>}
         {!pricesLoading && !prices && (
           // S12.4: no price has ever been retrieved — no result is possible.
@@ -175,6 +183,7 @@ export default function CalculatorPage() {
   const isLastStep = stepIndex === STEPS.length - 1
   return (
     <ReviewShortcut.Provider value={reviewReached && !isLastStep ? goToReview : null}>
+      <EditingNotice replaces={replaces} />
       <StepComponent
         step={stepIndex + 1}
         total={TOTAL_STEPS}
@@ -185,6 +194,18 @@ export default function CalculatorPage() {
         onNext={next}
       />
     </ReviewShortcut.Provider>
+  )
+}
+
+// Shown while editing a copy of a saved calculation, so it is clear the
+// original is untouched and the new result uses today's prices.
+function EditingNotice({ replaces }) {
+  if (!replaces) return null
+  return (
+    <p className="notice" role="status">
+      You are editing a copy of your calculation saved {new Date(replaces.savedAt).toLocaleString()}. It will be worked
+      out with today's gold and silver prices and saved as a new calculation. Your original stays as it is.
+    </p>
   )
 }
 

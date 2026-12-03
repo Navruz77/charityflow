@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearDraft, DRAFT_KEY, loadDraft, saveDraft } from './formDraft.js'
+import { clearDraft, DRAFT_KEY, loadDraft, saveDraft, startDraftFrom } from './formDraft.js'
 import { initialFormState, isValidFormState } from '../hooks/useZakatForm.js'
 
 function fakeStorage() {
@@ -28,7 +28,29 @@ describe('in-progress form survives a reload (M5 unknown 1)', () => {
       pricesUsed: PRICES,
       showResult: true,
       reviewReached: true,
+      atReview: false,
+      replaces: null,
     })
+  })
+
+  it('"Start from this calculation" opens on the review and remembers what it edits', () => {
+    const form = { ...initialFormState(), cashCents: '3000.00', nisab: 'silver' }
+    const replaces = { where: 'account', id: 'abc-123', savedAt: '2026-11-08T10:00:00.000Z' }
+    startDraftFrom(form, replaces)
+    const d = loadDraft(isValidFormState, 11)
+    expect(d.form).toEqual(form)
+    expect(d.atReview).toBe(true)
+    expect(d.reviewReached).toBe(true)
+    expect(d.showResult).toBe(false)
+    expect(d.replaces).toEqual(replaces)
+  })
+
+  it('ignores a damaged "replaces" instead of trusting it', () => {
+    const form = initialFormState()
+    for (const bad of [{ where: 'cloud', id: 'x', savedAt: '2026-11-08T10:00:00Z' }, { where: 'device', id: '', savedAt: '2026-11-08T10:00:00Z' }, { where: 'device', id: 'x', savedAt: 'yesterday' }, 'x']) {
+      saveDraft({ form, stepIndex: 0, pricesUsed: null, showResult: false, replaces: bad })
+      expect(loadDraft(isValidFormState, 11).replaces).toBe(null)
+    }
   })
 
   it('treats a missing or odd reviewReached as not reached', () => {
