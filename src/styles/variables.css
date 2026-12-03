@@ -1,18 +1,18 @@
 /* Design tokens. One calm neutral palette, one accent. Swap values here
    to retheme the whole app; nothing else should hardcode a color. */
 :root {
-  --bg: #fbf7ef;
-  --surface: #fffdf8;
-  --surface-raised: #fffefb;
-  --text: #26332e;
-  --text-muted: #59665f;
-  --border: #ded6c8;
-  --accent: #176b5b;
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #2b2a28;
+  --text-muted: #65625c;
+  --border: #e4e1da;
+  --accent: #1f6f5c;
   --accent-text: #ffffff;
-  --accent-soft: #e4f0e9;
-  --danger: #a52b23;
-  --danger-soft: #fae9e5;
-  --focus-ring: #176b5b;
+  --accent-soft: #e4f0ec;
+  --danger: #b3261e;
+  --danger-soft: #fbeae8;
+  --focus-ring: #1f6f5c;
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -39,36 +39,36 @@
    public/theme-init.js before the page draws, and by ThemeToggle.jsx. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #171c19;
-    --surface: #202722;
-    --surface-raised: #28312b;
-    --text: #f5efe3;
-    --text-muted: #b9b2a5;
-    --border: #3c463f;
-    --accent: #62c2a0;
-    --accent-text: #10211a;
-    --accent-soft: #203c31;
-    --danger: #ff9a8f;
-    --danger-soft: #3a2522;
-    --focus-ring: #62c2a0;
+    --bg: #15171a;
+    --surface: #1d2023;
+    --surface-raised: #23262a;
+    --text: #edece9;
+    --text-muted: #a3a09a;
+    --border: #33363a;
+    --accent: #4fb897;
+    --accent-text: #0d1512;
+    --accent-soft: #1d2f29;
+    --danger: #ff8a80;
+    --danger-soft: #35201f;
+    --focus-ring: #4fb897;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #171c19;
-  --surface: #202722;
-  --surface-raised: #28312b;
-  --text: #f5efe3;
-  --text-muted: #b9b2a5;
-  --border: #3c463f;
-  --accent: #62c2a0;
-  --accent-text: #10211a;
-  --accent-soft: #203c31;
-  --danger: #ff9a8f;
-  --danger-soft: #3a2522;
-  --focus-ring: #62c2a0;
+  --bg: #15171a;
+  --surface: #1d2023;
+  --surface-raised: #23262a;
+  --text: #edece9;
+  --text-muted: #a3a09a;
+  --border: #33363a;
+  --accent: #4fb897;
+  --accent-text: #0d1512;
+  --accent-soft: #1d2f29;
+  --danger: #ff8a80;
+  --danger-soft: #35201f;
+  --focus-ring: #4fb897;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }
