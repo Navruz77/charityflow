@@ -4,7 +4,7 @@
 // password is checked against the shared rules and known breaches.
 import express from 'express'
 import { authErrorCode, authErrorText } from '../supabase/request.js'
-import { clearSessionCookie, loadSession, requireUser, setSessionCookie } from '../auth/session.js'
+import { clearSessionCookie, loadSession, requireSessionSecret, requireUser, setSessionCookie } from '../auth/session.js'
 import { cleanTimeZone, isEmail, normalizeEmail } from '../auth/validate.js'
 import { firstRefusal, passwordRefusal, tooMany } from '../auth/guards.js'
 
@@ -30,7 +30,7 @@ export function createAuthRouter({ auth, db, breach, limits }) {
   }
 
   // POST /api/auth/register { email, password, timeZone }
-  router.post('/api/auth/register', async (req, res) => {
+  router.post('/api/auth/register', requireSessionSecret, async (req, res) => {
     const refused = firstRefusal([[limits.registerIp, req.ip]])
     if (refused) return tooMany(res, refused.retryAfterSec)
 
@@ -90,7 +90,7 @@ export function createAuthRouter({ auth, db, breach, limits }) {
   })
 
   // POST /api/auth/login { email, password, timeZone }
-  router.post('/api/auth/login', async (req, res) => {
+  router.post('/api/auth/login', requireSessionSecret, async (req, res) => {
     const email = normalizeEmail(req.body?.email)
     const password = req.body?.password
 
@@ -160,7 +160,7 @@ export function createAuthRouter({ auth, db, breach, limits }) {
   // Called by the #/confirm page after the user taps the link in an email.
   // type 'email' confirms a new account; 'recovery' starts a password reset.
   // Either way the user ends up signed in on this browser.
-  router.post('/api/auth/confirm', async (req, res) => {
+  router.post('/api/auth/confirm', requireSessionSecret, async (req, res) => {
     const refused = firstRefusal([[limits.confirmIp, req.ip]])
     if (refused) return tooMany(res, refused.retryAfterSec)
     const tokenHash = req.body?.tokenHash
@@ -182,7 +182,7 @@ export function createAuthRouter({ auth, db, breach, limits }) {
 
   // POST /api/auth/new-password { password } — after a reset link. Then
   // signs out every other device (S3.4).
-  router.post('/api/auth/new-password', requireUser(auth), async (req, res) => {
+  router.post('/api/auth/new-password', requireSessionSecret, requireUser(auth), async (req, res) => {
     const refused = firstRefusal([[limits.newPasswordIp, req.ip]])
     if (refused) return tooMany(res, refused.retryAfterSec)
     const password = req.body?.password
@@ -211,7 +211,8 @@ export function createAuthRouter({ auth, db, breach, limits }) {
   // GET /api/auth/session — who is signed in, for the header and pages.
   router.get('/api/auth/session', async (req, res) => {
     const session = await loadSession(req, res, auth)
-    if (!session) return res.json({ signedIn: false })
+    // endedReason 'idle': signed out just now for not being used (shown once).
+    if (!session) return res.json(res.locals.sessionEnded === 'idle' ? { signedIn: false, endedReason: 'idle' } : { signedIn: false })
     let isAdmin = false
     try {
       isAdmin = await db.isAdmin(session.user.id)

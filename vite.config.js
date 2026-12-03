@@ -63,5 +63,5 @@ export default defineConfig({
   ],
   // In `npm run dev`, send /api calls to the Express server (npm start).
   server: { proxy: { '/api': 'http://localhost:3000' } },
-  test: { environment: 'node', include: ['src/**/*.test.js', 'server/**/*.test.js'] },
+  test: { environment: 'node', include: ['src/**/*.test.js', 'server/**/*.test.js'], setupFiles: ['./server/testSetup.js'] },
 })

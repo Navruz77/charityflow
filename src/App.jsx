@@ -6,6 +6,7 @@ import Footer from './components/Footer.jsx'
 import { FirstVisitNote, OfflineBanner } from './components/Connection.jsx'
 import { requestPrices } from './lib/prices.js'
 import UpdateBanner from './components/UpdateBanner.jsx'
+import SessionEndedNotice from './components/SessionEndedNotice.jsx'
 import HeritageBackdrop from './components/HeritageBackdrop.jsx'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
       <OfflineBanner />
       <UpdateBanner />
       <main className="app-shell">
+        <SessionEndedNotice />
         <FirstVisitNote />
         <Page />
       </main>

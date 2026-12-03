@@ -258,6 +258,28 @@ offline "needs a connection" handling. Biggest of the three (size 6 + 2).
 
 ## Status (updated after each step; newest first)
 
+**Sign out after 3 hours without use (2026-12-03).** User found they were still signed in after
+not opening the app for a long time (the cookie lasted 30 days and renewed itself). Now the
+session cookie also stores when it was last used (`t`), and `loadSession` ends a session idle
+for more than `SESSION_IDLE_HOURS` (3, in `src/lib/sessionPolicy.js`): it signs the session out on
+Supabase (refreshing once if the access token already expired) so the old tokens stop working,
+clears the cookie, and answers `GET /api/auth/session` with `endedReason: 'idle'` and protected
+routes with 401 `session_expired`. Every live request moves `t` forward and renews the cookie for
+3 hours (the browser also drops it after 3 quiet hours). Cookies without `t` (from before this
+change) and times in the future count as idle, so everyone signs in once after deploy. Nothing
+in the app calls the server on a timer, so an open but unused tab does not keep a session alive.
+In the app, `api()` turns a `session_expired` answer into an event; `useSession` switches to
+signed out and `SessionEndedNotice` says why (Sign in / Not now). Tests 271/271 (6 new server
+tests), build passes, headless Chrome 8/8.
+**Signed cookie (same day, user asked for the stricter version).** The cookie is now
+`base64url(JSON).HMAC-SHA256` with `SESSION_SECRET` (Render env var, at least 32 characters, e.g.
+`openssl rand -hex 32`; tests set their own in `server/testSetup.js`). A cookie that is unsigned
+(including every cookie from before this), tampered with, or signed with another secret is
+ignored and deleted. Without a valid secret the server starts but logs an error, and register,
+login, confirm and new-password answer 503 `not_configured` (an unsigned cookie is never made).
+Rotating the secret signs everyone out. Tests 276/276 (5 new), real-server smoke test passes.
+**Before deploying: set SESSION_SECRET on Render.**
+
 **"Start from this calculation" (2026-12-03).** Each saved calculation (device and account) has a
 "Start from this calculation" button. It turns the saved engine inputs back into form text
 (`src/lib/savedToForm.js`, the reverse of `buildEngineInputs`; round-trip tested so the inputs and
