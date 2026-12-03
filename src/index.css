@@ -560,6 +560,25 @@ a.btn {
   gap: var(--space-2);
 }
 
+/* Giving planner: Monthly/Yearly toggle on the budget split. The chosen
+   one is filled with the accent, so it is clear without relying on color
+   alone (aria-pressed tells screen readers). */
+.segmented {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.segmented .btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.budgeter-actions {
+  justify-content: flex-start;
+}
+
 .btn-small {
   padding: 2px 10px;
   min-height: 32px;
