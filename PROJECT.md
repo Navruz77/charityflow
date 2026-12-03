@@ -269,9 +269,16 @@ routes with 401 `session_expired`. Every live request moves `t` forward and rene
 change) and times in the future count as idle, so everyone signs in once after deploy. Nothing
 in the app calls the server on a timer, so an open but unused tab does not keep a session alive.
 In the app, `api()` turns a `session_expired` answer into an event; `useSession` switches to
-signed out and `SessionEndedNotice` says why (Sign in / Not now). The timestamp is not signed:
-editing it only extends the editor's own session. Tests 271/271 (6 new server tests), build
-passes, headless Chrome 8/8.
+signed out and `SessionEndedNotice` says why (Sign in / Not now). Tests 271/271 (6 new server
+tests), build passes, headless Chrome 8/8.
+**Signed cookie (same day, user asked for the stricter version).** The cookie is now
+`base64url(JSON).HMAC-SHA256` with `SESSION_SECRET` (Render env var, at least 32 characters, e.g.
+`openssl rand -hex 32`; tests set their own in `server/testSetup.js`). A cookie that is unsigned
+(including every cookie from before this), tampered with, or signed with another secret is
+ignored and deleted. Without a valid secret the server starts but logs an error, and register,
+login, confirm and new-password answer 503 `not_configured` (an unsigned cookie is never made).
+Rotating the secret signs everyone out. Tests 276/276 (5 new), real-server smoke test passes.
+**Before deploying: set SESSION_SECRET on Render.**
 
 **"Start from this calculation" (2026-12-03).** Each saved calculation (device and account) has a
 "Start from this calculation" button. It turns the saved engine inputs back into form text

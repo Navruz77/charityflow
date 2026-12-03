@@ -531,10 +531,11 @@ describe('idle timeout: signed out after a few hours without use', () => {
     expect(res.data.message).toMatch(/wasn't used for 3 hours/)
   })
 
-  it('cookies from before this change (no time) and times in the future are treated as idle', async () => {
+  it('cookies from before signing (unsigned, no time) are dropped; a time in the future counts as idle', async () => {
     const b = await confirmedUser('idle5@x.com')
     lastUsed(b, null)
-    expect((await b.get('/api/auth/session')).data.endedReason).toBe('idle')
+    expect((await b.get('/api/auth/session')).data).toEqual({ signedIn: false })
+    expect(b.cookie).toBeNull()
     const c = await confirmedUser('idle6@x.com')
     lastUsed(c, -2 * HOUR) // two hours in the future
     expect((await c.get('/api/auth/session')).data.endedReason).toBe('idle')
@@ -545,5 +546,59 @@ describe('idle timeout: signed out after a few hours without use', () => {
     await b.post('/api/auth/logout')
     expect(b.cookie).toBeNull()
     expect((await b.get('/api/auth/session')).data).toEqual({ signedIn: false })
+  })
+})
+
+describe('signed session cookie', () => {
+  const payloadOf = (cookie) => cookie.slice(COOKIE_NAME.length + 1).split('.')[0]
+  const sigOf = (cookie) => cookie.slice(COOKIE_NAME.length + 1).split('.')[1]
+  const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url')
+
+  it('the cookie carries a signature', async () => {
+    const b = await confirmedUser('sig1@x.com')
+    expect(sigOf(b.cookie)).toMatch(/^[A-Za-z0-9_-]{43}$/) // SHA-256 HMAC, base64url
+  })
+
+  it('changing the last-used time breaks the signature, so it is not accepted', async () => {
+    const b = await confirmedUser('sig2@x.com')
+    const inside = JSON.parse(Buffer.from(payloadOf(b.cookie), 'base64url').toString())
+    b.cookie = `${COOKIE_NAME}=${b64({ ...inside, t: Date.now() + 1000 })}.${sigOf(b.cookie)}`
+    expect((await b.get('/api/auth/session')).data).toEqual({ signedIn: false })
+    expect(b.cookie).toBeNull()
+  })
+
+  it('copied tokens cannot be made into a cookie without the secret', async () => {
+    const b = await confirmedUser('sig3@x.com')
+    const inside = JSON.parse(Buffer.from(payloadOf(b.cookie), 'base64url').toString())
+    const forged = encodeSession(inside.a, inside.r, Date.now(), 'a-different-secret-that-is-long-enough-123')
+    b.cookie = `${COOKIE_NAME}=${forged}`
+    expect((await b.get('/api/auth/session')).data.signedIn).toBe(false)
+    expect((await b.get('/api/profile')).status).toBe(401)
+  })
+
+  it('changing SESSION_SECRET signs everyone out', async () => {
+    const b = await confirmedUser('sig4@x.com')
+    const old = process.env.SESSION_SECRET
+    process.env.SESSION_SECRET = 'rotated-secret-0123456789abcdefghijklmnop'
+    try {
+      expect((await b.get('/api/auth/session')).data.signedIn).toBe(false)
+    } finally {
+      process.env.SESSION_SECRET = old
+    }
+  })
+
+  it('without a secret, signing in is refused with a clear reason (never an unsigned cookie)', async () => {
+    const b = await confirmedUser('sig5@x.com')
+    await b.post('/api/auth/logout')
+    const old = process.env.SESSION_SECRET
+    process.env.SESSION_SECRET = 'too-short'
+    try {
+      const res = await b.post('/api/auth/login', { email: 'sig5@x.com', password: 'Blue-garden-42' })
+      expect(res.status).toBe(503)
+      expect(res.data.error).toBe('not_configured')
+      expect(b.cookie).toBeNull()
+    } finally {
+      process.env.SESSION_SECRET = old
+    }
   })
 })
