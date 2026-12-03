@@ -258,6 +258,21 @@ offline "needs a connection" handling. Biggest of the three (size 6 + 2).
 
 ## Status (updated after each step; newest first)
 
+**Sign out after 3 hours without use (2026-12-03).** User found they were still signed in after
+not opening the app for a long time (the cookie lasted 30 days and renewed itself). Now the
+session cookie also stores when it was last used (`t`), and `loadSession` ends a session idle
+for more than `SESSION_IDLE_HOURS` (3, in `src/lib/sessionPolicy.js`): it signs the session out on
+Supabase (refreshing once if the access token already expired) so the old tokens stop working,
+clears the cookie, and answers `GET /api/auth/session` with `endedReason: 'idle'` and protected
+routes with 401 `session_expired`. Every live request moves `t` forward and renews the cookie for
+3 hours (the browser also drops it after 3 quiet hours). Cookies without `t` (from before this
+change) and times in the future count as idle, so everyone signs in once after deploy. Nothing
+in the app calls the server on a timer, so an open but unused tab does not keep a session alive.
+In the app, `api()` turns a `session_expired` answer into an event; `useSession` switches to
+signed out and `SessionEndedNotice` says why (Sign in / Not now). The timestamp is not signed:
+editing it only extends the editor's own session. Tests 271/271 (6 new server tests), build
+passes, headless Chrome 8/8.
+
 **"Start from this calculation" (2026-12-03).** Each saved calculation (device and account) has a
 "Start from this calculation" button. It turns the saved engine inputs back into form text
 (`src/lib/savedToForm.js`, the reverse of `buildEngineInputs`; round-trip tested so the inputs and

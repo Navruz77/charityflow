@@ -2,6 +2,8 @@
 // other service. The session cookie is HttpOnly, so it is sent by the
 // browser automatically and page scripts never see it.
 //
+export const SESSION_EXPIRED_EVENT = 'cf:session-expired'
+
 // Always resolves (never throws) to { ok, status, data }. status 0 means the
 // request never reached the server (offline, or the server is asleep).
 export async function api(method, path, body) {
@@ -13,6 +15,11 @@ export async function api(method, path, body) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     const data = await res.json().catch(() => ({}))
+    // The server ended the sign-in for not being used (idle timeout): tell
+    // the session so every page switches to signed out and says why.
+    if (res.status === 401 && data?.error === 'session_expired' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    }
     return { ok: res.ok, status: res.status, data }
   } catch {
     return {

@@ -211,7 +211,8 @@ export function createAuthRouter({ auth, db, breach, limits }) {
   // GET /api/auth/session — who is signed in, for the header and pages.
   router.get('/api/auth/session', async (req, res) => {
     const session = await loadSession(req, res, auth)
-    if (!session) return res.json({ signedIn: false })
+    // endedReason 'idle': signed out just now for not being used (shown once).
+    if (!session) return res.json(res.locals.sessionEnded === 'idle' ? { signedIn: false, endedReason: 'idle' } : { signedIn: false })
     let isAdmin = false
     try {
       isAdmin = await db.isAdmin(session.user.id)
