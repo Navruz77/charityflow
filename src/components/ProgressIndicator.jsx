@@ -13,7 +13,11 @@ export default function ProgressIndicator({ step, total, label }) {
         <div className="progress-fill" style={{ width: `${pct}%` }} />
       </div>
       <p className="progress-label">
-        Step {step} of {total} — {label}
+        <span className="progress-step-count">
+          Step {step} of {total}
+        </span>
+        <span aria-hidden="true">—</span>
+        <span>{label}</span>
       </p>
     </div>
   )

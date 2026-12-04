@@ -11,7 +11,7 @@ export function NumbersCard({ result, headingLevel = 3 }) {
   // Older saved results have no unpaid-years figures; show the rows only when there is something.
   const unpaid = result.unpaidPriorZakatCents ?? 0
   return (
-    <div className="card">
+    <div className="card results-numbers-card">
       <H>Your numbers</H>
       <div className="reason-line">
         <span>Total counted wealth</span>
@@ -21,7 +21,7 @@ export function NumbersCard({ result, headingLevel = 3 }) {
         <span>Debts subtracted</span>
         <span>{centsToDisplay(debts)}</span>
       </div>
-      <div className="reason-line">
+      <div className="reason-line results-net-row">
         <span>Net zakatable wealth</span>
         <span>{centsToDisplay(result.netCents)}</span>
       </div>
@@ -39,12 +39,12 @@ export function NumbersCard({ result, headingLevel = 3 }) {
             <span>Unpaid Zakat from previous years</span>
             <span>{centsToDisplay(unpaid)}</span>
           </div>
-          <div className="reason-line">
-            <strong>Total Zakat due</strong>
-            <strong>{centsToDisplay(result.zakatDueCents)}</strong>
-          </div>
         </>
       )}
+      <div className="reason-line results-due-row">
+        <strong>Total Zakat due</strong>
+        <strong>{centsToDisplay(result.zakatDueCents)}</strong>
+      </div>
     </div>
   )
 }
@@ -53,7 +53,7 @@ export function LinesCard({ result, headingLevel = 3 }) {
   const H = `h${headingLevel}`
   const countedLines = result.lines.filter((l) => l.treatment !== 'excluded')
   return (
-    <div className="card">
+    <div className="card results-lines-card">
       <H>How each category was treated</H>
       {countedLines.map((line, i) => (
         <div className="reason-line" key={`${line.category}-${i}`}>

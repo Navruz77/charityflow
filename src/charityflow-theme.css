@@ -12,9 +12,13 @@ h3 {
 .app-header {
   position: relative;
   z-index: 1;
-  padding: var(--space-3) max(var(--space-4), calc((100% - 1120px) / 2));
+  width: min(calc(100% - var(--space-6)), 1280px);
+  margin: var(--space-3) auto 0;
+  padding: var(--space-2) clamp(var(--space-4), 3vw, var(--space-6));
   background: var(--surface);
   box-shadow: var(--shadow-header);
+  border: 1px solid var(--border);
+  border-radius: 999px;
   border-bottom: 1px solid var(--brand-sand-gold);
 }
 
@@ -148,7 +152,24 @@ h3 {
 }
 
 .progress-label {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 600;
+}
+
+.progress-step-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .repeatable-item {
@@ -301,6 +322,10 @@ h3 {
 .step-intro {
   max-width: 55ch;
   margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--brand-sand-gold);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--heritage-sage);
 }
 
 .calculator-step legend {
@@ -325,6 +350,47 @@ h3 {
   background: var(--surface);
 }
 
+.money-input-shell {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.money-input-shell:focus-within {
+  border-color: var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.money-input-shell input,
+.money-input-shell input:focus,
+.money-input-shell input:focus-visible {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.currency-prefix {
+  padding-inline-end: var(--space-2);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .calculator-step fieldset + fieldset {
   margin-top: var(--space-5);
 }
@@ -344,6 +410,13 @@ h3 {
 
 .summary-rows .reason-line {
   align-items: center;
+}
+
+.summary-rows {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
 }
 
 .summary-rows .reason-line > span {
@@ -383,6 +456,45 @@ h3 {
 
 .results-hero .result-amount {
   color: var(--accent);
+}
+
+.results-numbers-card .reason-line,
+.results-lines-card .reason-line {
+  font-variant-numeric: tabular-nums;
+}
+
+.results-numbers-card > h3,
+.results-lines-card > h3 {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.results-numbers-card .reason-line > span:last-child,
+.results-lines-card .reason-line > span:last-child {
+  font-weight: 600;
+  text-align: right;
+}
+
+.results-lines-card {
+  box-shadow: none;
+}
+
+.results-numbers-card .results-net-row {
+  margin-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.results-numbers-card .results-due-row {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--brand-sand-gold);
+  color: var(--accent);
+  font-size: 1.05rem;
 }
 
 .results-hero .step-illustration {
@@ -485,6 +597,13 @@ h3 {
 @media (max-width: 719px) {
   .app-shell {
     padding-top: var(--space-4);
+  }
+
+  .app-header {
+    width: calc(100% - var(--space-4));
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
   }
 
   .card {
