@@ -136,9 +136,17 @@ export default function StepIllustration({ step }) {
 
   return (
     <svg className="step-illustration" viewBox="0 0 280 300" aria-hidden="true" focusable="false">
-      <path d="M28 278V121a112 112 0 0 1 224 0v157z" fill="var(--brand-sage)" opacity=".8" />
+      <path d="M28 278V121a112 112 0 0 1 224 0v157z" fill="var(--brand-sage)" opacity=".95" />
       <path d="M47 278V124a93 93 0 0 1 186 0v154z" fill="var(--surface)" />
       <path d="M47 278V124a93 93 0 0 1 186 0v154" fill="none" stroke="var(--brand-sand-gold)" strokeWidth="3" />
+      <path
+        d="M140 52 147 72 167 79 147 86 140 106 133 86 113 79 133 72Z"
+        fill="none"
+        stroke="var(--brand-sand-gold)"
+        strokeWidth="2"
+        opacity=".72"
+      />
+      <path d="M140 64 144 75 155 79 144 83 140 94 136 83 125 79 136 75Z" fill="var(--brand-sand-gold)" opacity=".45" />
       <ellipse cx="140" cy="265" rx="76" ry="10" fill="var(--brand-sand-gold)" opacity=".55" />
       <g>{artworkByStep[step] ?? artworkByStep[12]}</g>
       <g transform={`translate(54 247) scale(${growth}) translate(-54 -247)`}>

@@ -18,17 +18,22 @@ export default function MoneyField({ name, label, value, onChange, errors, helpe
           {helperLine}
         </p>
       )}
-      <input
-        id={inputId}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="0.00"
-        value={value}
-        aria-invalid={hasError}
-        aria-describedby={helperLine ? `${inputId}-helper` : undefined}
-        onChange={(e) => onChange(cleanMoneyText(e.target.value))}
-      />
+      <div className="money-input-shell">
+        <span className="currency-prefix" aria-hidden="true">
+          $
+        </span>
+        <input
+          id={inputId}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0.00"
+          value={value}
+          aria-invalid={hasError}
+          aria-describedby={helperLine ? `${inputId}-helper` : undefined}
+          onChange={(e) => onChange(cleanMoneyText(e.target.value))}
+        />
+      </div>
       <FieldError errors={errors} field={name} />
     </div>
   )
